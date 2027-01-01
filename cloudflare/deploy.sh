@@ -4,6 +4,9 @@
 set -uo pipefail
 cd "$(dirname "$0")" || exit
 
+# Without the state, an apply would recreate everything and replace the good backup.
+[ -f terraform.tfstate ] || { echo "error: no terraform.tfstate, see Setup in README.md" >&2; exit 1; }
+
 op run --env-file=op.env -- tofu apply
 status=$?
 if op item edit cloudflare --vault clover \

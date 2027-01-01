@@ -60,6 +60,9 @@ that reads the tunnel token.
 
 4. In `nix develop`, run `op run --env-file=op.env -- tofu init`.
 
+5. Only if none of this exists in Cloudflare yet: `touch terraform.tfstate`. `deploy.sh` stops
+   without that file.
+
 ## Day to day
 
 Edit, then in `nix develop`:

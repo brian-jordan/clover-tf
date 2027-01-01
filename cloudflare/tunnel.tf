@@ -14,12 +14,6 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "clover" {
   }
 }
 
-# Renames the route in the state. Delete after the next apply.
-moved {
-  from = cloudflare_zero_trust_tunnel_cloudflared_route.watchdog
-  to   = cloudflare_zero_trust_tunnel_cloudflared_route.mission_system
-}
-
 # No virtual_network_id: the route is in the built-in default network.
 resource "cloudflare_zero_trust_tunnel_cloudflared_route" "mission_system" {
   account_id = var.cloudflare_account_id
