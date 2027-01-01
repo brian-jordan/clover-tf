@@ -41,6 +41,7 @@ Don't post plan output: it shows the account ID and email.
    | --- | --- |
    | Access: Apps and Policies: Edit | Enrollment application and policies |
    | Access: Service Tokens: Edit | Mission systems' enrollment token |
+   | Cloudflare One Networks: Edit | Your devices' Mesh IP subnet |
    | Zero Trust: Edit | Organization and MFA, device and Mesh settings, device profiles, Gateway rules |
 
    Cloudflare's API docs call `Edit` `Write`. For these settings the token is as powerful as the
