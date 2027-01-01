@@ -40,6 +40,7 @@ resource "cloudflare_zero_trust_device_default_profile" "default" {
   service_mode_v2 = { mode = "warp" }
   switch_locked   = false
   auto_connect    = 0 # stays off until turned on
+  tunnel_protocol = "masque"
   exclude         = local.local_networks
 
   # Keeps Cloudflare's values, but unset ones get the provider default: check the plan.
@@ -60,7 +61,6 @@ resource "cloudflare_zero_trust_device_default_profile" "default" {
       register_interface_ip_with_dns,
       sccm_vpn_boundary_support,
       support_url,
-      tunnel_protocol,
       uninstall_protection,
       virtual_networks,
     ]
