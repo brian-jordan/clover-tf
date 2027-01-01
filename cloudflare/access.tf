@@ -1,6 +1,9 @@
-# Any edit sends the whole organization, without two settings this provider
-# version doesn't know: cache_device_posture and has_migrated_private_apps.
-# Compare them before and after an edit.
+locals {
+  team_domain = "${var.team_name}.cloudflareaccess.com"
+}
+
+# Edits send the whole organization minus cache_device_posture and
+# has_migrated_private_apps, which this provider doesn't know: check them after.
 resource "cloudflare_zero_trust_organization" "this" {
   account_id  = var.cloudflare_account_id
   name        = var.organization_name
@@ -25,8 +28,7 @@ resource "cloudflare_zero_trust_organization" "this" {
   lifecycle {
     prevent_destroy = true
 
-    # Disabled, with empty values that the provider doesn't accept in
-    # configuration. Leaving it out would plan a change.
+    # Its empty values are rejected in configuration.
     ignore_changes = [service_token_inactivity]
   }
 }
@@ -40,7 +42,7 @@ resource "cloudflare_zero_trust_access_policy" "me" {
   require = [{ login_method = { id = var.login_method_id } }]
   exclude = []
 
-  # Unused, but the API returns it.
+  # Returned by the API.
   connection_rules = { rdp = {} }
 
   lifecycle {
@@ -48,7 +50,6 @@ resource "cloudflare_zero_trust_access_policy" "me" {
   }
 }
 
-# Decides who can enroll a device.
 resource "cloudflare_zero_trust_access_application" "device_enrollment" {
   account_id                = var.cloudflare_account_id
   type                      = "warp"
@@ -58,10 +59,16 @@ resource "cloudflare_zero_trust_access_application" "device_enrollment" {
   auto_redirect_to_identity = true
   session_duration          = "24h"
 
-  policies = [{
-    id         = cloudflare_zero_trust_access_policy.me.id
-    precedence = 1
-  }]
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.me.id
+      precedence = 1
+    },
+    {
+      id         = cloudflare_zero_trust_access_policy.mission_systems.id
+      precedence = 2
+    },
+  ]
 
   lifecycle {
     prevent_destroy = true
@@ -87,4 +94,35 @@ resource "cloudflare_zero_trust_access_application" "app_launcher" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Never replace: the mission-systems profile matches its ID. Rotate the secret
+# with client_secret_version.
+resource "cloudflare_zero_trust_access_service_token" "mission_systems" {
+  account_id = var.cloudflare_account_id
+  name       = "mission-systems"
+  duration   = "forever"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "cloudflare_zero_trust_access_policy" "mission_systems" {
+  account_id = var.cloudflare_account_id
+  name       = "mission-systems"
+  decision   = "non_identity"
+
+  include = [{ service_token = { token_id = cloudflare_zero_trust_access_service_token.mission_systems.id } }]
+  require = []
+  exclude = []
+}
+
+output "mission_systems_client_id" {
+  value = cloudflare_zero_trust_access_service_token.mission_systems.client_id
+}
+
+output "mission_systems_client_secret" {
+  value     = cloudflare_zero_trust_access_service_token.mission_systems.client_secret
+  sensitive = true
 }

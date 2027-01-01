@@ -11,7 +11,7 @@ variable "user_email" {
 }
 
 variable "team_name" {
-  description = "Zero Trust team name, also used for the allow rule."
+  description = "Zero Trust team name (also in clover-nixpkgs' secrets.sh), used for the allow rule."
   type        = string
   default     = "clover-access"
 }
@@ -19,12 +19,6 @@ variable "team_name" {
 variable "organization_name" {
   description = "Name in the Zero Trust organization settings."
   type        = string
-}
-
-variable "mission_system_address" {
-  description = "cloudflare.tunnelAddress in clover-nixpkgs."
-  type        = string
-  default     = "10.77.0.1"
 }
 
 variable "login_method_id" {

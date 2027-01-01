@@ -10,22 +10,18 @@ resource "cloudflare_zero_trust_gateway_policy" "clover_access" {
   precedence  = 5000
   filters     = ["l4"]
 
-  # Must match the text Cloudflare stores, character for character.
-  traffic = join(" or ", [
-    for port in [22, 8889, 8189] :
-    "(ip.dst == ${var.mission_system_address} and net.dst.port == ${port})"
-  ])
+  # Must match the text Cloudflare stores. Any Mesh IP: they change on re-enrollment.
+  traffic        = "net.dst.ip in {${local.mesh_ips}} and net.dst.port in {22 8889 8189}"
   identity       = "identity.email == \"${var.user_email}\""
   device_posture = ""
 
   rule_settings = {
     check_session = {
       enforce  = true
-      duration = "1h0m0s"
+      duration = "24h0m0s"
     }
   }
 
-  # Without this rule, the default deny blocks all remote access.
   lifecycle {
     prevent_destroy = true
   }
@@ -39,9 +35,15 @@ resource "cloudflare_zero_trust_gateway_policy" "default_deny" {
   action         = "block"
   precedence     = 10000
   filters        = ["l4"]
-  traffic        = "net.dst.ip in {10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.96.0.0/12}"
   identity       = ""
   device_posture = ""
+
+  # Device IPv6 addresses share one range, so none are reachable over IPv6.
+  traffic = "net.dst.ip in {${join(" ", concat(local.private_ranges, [
+    local.mesh_ips,
+    local.personal_ips,
+    "2606:4700:cf1:1000::/64",
+  ]))}}"
 
   rule_settings = {
     notification_settings = {
@@ -53,4 +55,26 @@ resource "cloudflare_zero_trust_gateway_policy" "default_deny" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+locals {
+  # Mesh IPs, for <name>.private. Update one when its mission system enrolls again.
+  mission_system_ips = { watchdog = "100.96.0.2" }
+}
+
+resource "cloudflare_zero_trust_gateway_policy" "mission_system_names" {
+  for_each = local.mission_system_ips
+
+  account_id     = var.cloudflare_account_id
+  name           = "${each.key}.private"
+  description    = ""
+  enabled        = true
+  action         = "override"
+  precedence     = 1000 + index(keys(local.mission_system_ips), each.key)
+  filters        = ["dns"]
+  traffic        = "dns.fqdn == \"${each.key}.private\""
+  identity       = ""
+  device_posture = ""
+
+  rule_settings = { override_ips = [each.value] }
 }
