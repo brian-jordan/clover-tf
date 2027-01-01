@@ -1,0 +1,19 @@
+# OpenTofu. Keep .terraform.lock.hcl tracked.
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+tfplan*
+plan.out
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Nix
+result
+result-*
+
+.direnv/
+.DS_Store

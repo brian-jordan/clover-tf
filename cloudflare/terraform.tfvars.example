@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+cloudflare_account_id = "0123456789abcdef0123456789abcdef"
+user_email            = "you@example.com"
+organization_name     = "my-team.cloudflareaccess.com"
+login_method_id       = "00000000-0000-0000-0000-000000000000"
+
+# Optional: these have defaults in variables.tf.
+# team_name              = "my-team"
+# mission_system_address = "10.0.0.1"
