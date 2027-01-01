@@ -67,6 +67,18 @@ resource "cloudflare_zero_trust_device_default_profile" "default" {
   }
 }
 
+# Cloudflare's defaults minus "private", which would send <name>.private to the
+# local network's DNS instead of Gateway (gateway.tf).
+resource "cloudflare_zero_trust_device_default_profile_local_domain_fallback" "default" {
+  account_id = var.cloudflare_account_id
+  domains = [
+    for suffix in [
+      "home.arpa", "intranet", "internal", "localdomain", "domain", "lan",
+      "home", "host", "corp", "local", "localhost", "invalid", "test",
+    ] : { suffix = suffix }
+  ]
+}
+
 # Mesh: devices reach each other's Mesh IPs.
 resource "cloudflare_zero_trust_connectivity_settings" "account" {
   account_id           = var.cloudflare_account_id
