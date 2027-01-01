@@ -18,7 +18,7 @@ resource "cloudflare_zero_trust_gateway_policy" "clover_access" {
   rule_settings = {
     check_session = {
       enforce  = true
-      duration = "1h0m0s"
+      duration = "24h0m0s"
     }
   }
 
