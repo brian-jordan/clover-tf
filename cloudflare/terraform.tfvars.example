@@ -5,5 +5,4 @@ organization_name     = "my-team.cloudflareaccess.com"
 login_method_id       = "00000000-0000-0000-0000-000000000000"
 
 # Optional: these have defaults in variables.tf.
-# team_name              = "my-team"
-# mission_system_address = "10.0.0.1"
+# team_name = "my-team"
