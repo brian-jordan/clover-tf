@@ -60,7 +60,7 @@ resource "cloudflare_zero_trust_gateway_policy" "default_deny" {
 # Mission systems reach nothing through WARP but time sync. Updates come from
 # the Mac, DNS goes to Gateway outside these rules, and the LAN bypasses WARP.
 # They have no user identity (service token), so "not you" matches them and
-# fails closed. Replies to your sessions are judged by your rules.
+# fails closed.
 locals {
   # clover-nixpkgs' networking.timeServers.
   time_servers = ["162.159.200.1", "162.159.200.123"]
@@ -74,7 +74,7 @@ resource "cloudflare_zero_trust_gateway_policy" "mission_systems_time" {
   action         = "allow"
   precedence     = 6000
   filters        = ["l4"]
-  traffic        = "net.dst.ip in {${join(" ", local.time_servers)}} and net.dst.port == 123"
+  traffic        = "net.dst.ip in {${join(" ", local.time_servers)}} and net.dst.port == 123 and net.protocol == \"udp\""
   identity       = ""
   device_posture = ""
 }
