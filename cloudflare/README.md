@@ -10,7 +10,7 @@ systems' WARP client. Run all commands from this directory.
 | --- | --- |
 | `devices.tf` | Device settings, Mesh (device-to-device), device profiles and IPs. Everything but local networks goes through WARP: optional on your devices, locked on mission systems |
 | `access.tf` | Who may enroll a device (you, and mission systems by service token), and MFA |
-| `gateway.tf` | Network firewall: you reach the mission systems; nothing reaches your devices. DNS names `<name>.private` for the mission systems' Mesh IPs |
+| `gateway.tf` | Network firewall: you reach the mission systems; nothing reaches your devices; mission systems reach only time sync. DNS names `<name>.private` for the mission systems' Mesh IPs |
 | `versions.tf` | Provider version, state and plan encryption |
 | `variables.tf` | Inputs. Default for the team name |
 | `terraform.tfvars` | Private values and IDs, and any overrides (gitignored; see `terraform.tfvars.example`) |

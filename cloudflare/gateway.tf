@@ -57,6 +57,41 @@ resource "cloudflare_zero_trust_gateway_policy" "default_deny" {
   }
 }
 
+# Mission systems reach nothing through WARP but time sync. Updates come from
+# the Mac, DNS goes to Gateway outside these rules, and the LAN bypasses WARP.
+# They have no user identity (service token), so "not you" matches them and
+# fails closed. Replies to your sessions are judged by your rules.
+locals {
+  # clover-nixpkgs' networking.timeServers.
+  time_servers = ["162.159.200.1", "162.159.200.123"]
+}
+
+resource "cloudflare_zero_trust_gateway_policy" "mission_systems_time" {
+  account_id     = var.cloudflare_account_id
+  name           = "Mission systems: time sync"
+  description    = ""
+  enabled        = true
+  action         = "allow"
+  precedence     = 6000
+  filters        = ["l4"]
+  traffic        = "net.dst.ip in {${join(" ", local.time_servers)}} and net.dst.port == 123"
+  identity       = ""
+  device_posture = ""
+}
+
+resource "cloudflare_zero_trust_gateway_policy" "mission_systems_egress" {
+  account_id     = var.cloudflare_account_id
+  name           = "Mission systems: block the rest"
+  description    = ""
+  enabled        = true
+  action         = "block"
+  precedence     = 6001
+  filters        = ["l4"]
+  traffic        = "net.dst.ip in {0.0.0.0/0 ::/0}"
+  identity       = "not(identity.email == \"${var.user_email}\")"
+  device_posture = ""
+}
+
 locals {
   # Mesh IPs, for <name>.private. Update one when its mission system enrolls again.
   mission_system_ips = { watchdog = "100.96.0.2" }
